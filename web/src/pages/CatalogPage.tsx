@@ -279,7 +279,30 @@ export default function CatalogPage() {
     fetchAvatars();
   }, [isPremiumUser]);
 
+  // Find the latest upload timestamp across all avatars to ensure newest batch stays marked as New
+
+  const latestUploadTime = useMemo(() => {
+    if (allAvatars.length === 0) return Date.now();
+    let maxT = 0;
+    for (const a of allAvatars) {
+      if (a.created_at) {
+        const t = new Date(a.created_at).getTime();
+        if (t > maxT) maxT = t;
+      }
+    }
+    return maxT > 0 ? maxT : Date.now();
+  }, [allAvatars]);
+
+  // An avatar is "New" if created within 7 days of the latest upload batch
+  const isNewAvatar = useCallback((avatar: any) => {
+    if (!avatar.created_at) return false;
+    const createdAt = new Date(avatar.created_at).getTime();
+    const cutoffTime = latestUploadTime - (7 * 24 * 60 * 60 * 1000);
+    return createdAt >= cutoffTime;
+  }, [latestUploadTime]);
+
   // Balanced stratified shuffle across ALL styles and categories for "Todos os Estilos"
+
   const shuffledAllAvatars = useMemo(() => {
     if (allAvatars.length === 0) return [];
 
@@ -452,13 +475,11 @@ export default function CatalogPage() {
     if (apenasSalvos && !savedIds.has(avatar.id)) return false;
 
 
-    // 1. Filtro de Novos (últimos 7 dias)
+    // 1. Filtro de Novos (lote mais recente dentro de 7 dias do último upload)
     if (filters.apenas_novos) {
-      if (!avatar.created_at) return false;
-      const sevenDaysAgo = new Date();
-      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-      if (new Date(avatar.created_at) < sevenDaysAgo) return false;
+      if (!isNewAvatar(avatar)) return false;
     }
+
 
     // 2. Estilo (ignorado quando apenas_novos ativo)
     if (!filters.apenas_novos && filters.estilo && filters.estilo !== 'Todos') {
@@ -633,7 +654,9 @@ export default function CatalogPage() {
                     onOpenDetails={setSelectedAvatar}
                     isSaved={savedIds.has(avatar.id)}
                     onSaveToggle={handleSaveToggle}
+                    isNew={isNewAvatar(avatar)}
                   />
+
                 ))}
               </div>
             )}

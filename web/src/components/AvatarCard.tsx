@@ -25,6 +25,7 @@ interface AvatarCardProps {
   // Optional controlled props for external state management (sidebar/Supabase)
   isSaved?: boolean;
   onSaveToggle?: (avatarId: string, currentState: boolean) => void;
+  isNew?: boolean;
 }
 
 export default function AvatarCard({ 
@@ -33,6 +34,7 @@ export default function AvatarCard({
   onOpenDetails,
   isSaved: isSavedProp,
   onSaveToggle,
+  isNew: isNewProp,
 }: AvatarCardProps) {
   const navigate = useNavigate();
   const [copiedImage, setCopiedImage] = useState(false);
@@ -44,18 +46,18 @@ export default function AvatarCard({
   // Use controlled props if provided, else internal state
   const saved = isSavedProp !== undefined ? isSavedProp : savedInternal;
 
-
   // Check if avatar is locked for current user - TEMPORARILY UNLOCKED
   const isLocked = false; // !isPremiumUser && !avatar.is_free;
 
-  // Check if avatar is "new" (created within last 7 days)
-  const isNew = (() => {
+  // Check if avatar is "new" (uses passed prop or falls back to last 7 days)
+  const isNew = isNewProp !== undefined ? isNewProp : (() => {
     if (!avatar.created_at) return false;
     const createdAt = new Date(avatar.created_at);
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
     return createdAt >= sevenDaysAgo;
   })();
+
 
   // URL da imagem: se for link do Supabase (http/https), usa direto. Caso contrário, assume caminho relativo local
   const rawPath = avatar.caminho_relativo || '';
