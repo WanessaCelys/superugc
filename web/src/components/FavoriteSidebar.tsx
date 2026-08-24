@@ -1,22 +1,16 @@
-import { Heart, Bookmark, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Bookmark, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 
 interface FavoriteSidebarProps {
-  likedCount: number;
   savedCount: number;
-  apenasCurtidos: boolean;
   apenasSalvos: boolean;
-  onToggleApenasCurtidos: () => void;
   onToggleApenasSalvos: () => void;
   onResetFilters: () => void;
 }
 
 export default function FavoriteSidebar({
-  likedCount,
   savedCount,
-  apenasCurtidos,
   apenasSalvos,
-  onToggleApenasCurtidos,
   onToggleApenasSalvos,
   onResetFilters,
 }: FavoriteSidebarProps) {
@@ -28,33 +22,15 @@ export default function FavoriteSidebar({
         <button
           onClick={() => setCollapsed(false)}
           className="mt-2 p-2 rounded-full bg-white border border-border-light shadow-sm hover:border-accent/40 transition-all group"
-          title="Expandir favoritos"
+          title="Expandir salvos"
         >
           <ChevronRight className="h-4 w-4 text-text-secondary group-hover:text-accent transition-colors" />
-        </button>
-        
-        {/* Curtidos Button (Collapsed) */}
-        <button
-          onClick={onToggleApenasCurtidos}
-          className={`mt-4 p-2 rounded-xl border transition-all relative ${
-            apenasCurtidos 
-              ? 'bg-accent/5 border-accent text-accent' 
-              : 'bg-card border-border-light text-text-secondary hover:border-text-secondary/40 hover:text-foreground'
-          }`}
-          title={`Curtidos (${likedCount})`}
-        >
-          <Heart className={`h-4 w-4 ${apenasCurtidos ? 'fill-accent' : ''}`} />
-          {likedCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 text-[8px] font-bold bg-accent text-white rounded-full w-4.5 h-4.5 flex items-center justify-center">
-              {likedCount}
-            </span>
-          )}
         </button>
 
         {/* Salvos Button (Collapsed) */}
         <button
           onClick={onToggleApenasSalvos}
-          className={`mt-3 p-2 rounded-xl border transition-all relative ${
+          className={`mt-4 p-2 rounded-xl border transition-all relative ${
             apenasSalvos 
               ? 'bg-accent/5 border-accent text-accent' 
               : 'bg-card border-border-light text-text-secondary hover:border-text-secondary/40 hover:text-foreground'
@@ -93,28 +69,6 @@ export default function FavoriteSidebar({
       </div>
 
       <div className="flex flex-col gap-2.5">
-        {/* Curtidos Button */}
-        <button
-          onClick={onToggleApenasCurtidos}
-          className={`w-full flex items-center justify-between p-3 rounded-xl border transition-all text-left ${
-            apenasCurtidos 
-              ? 'bg-accent/5 border-accent text-accent' 
-              : 'bg-card border-border-light text-text-secondary hover:border-text-secondary/40 hover:text-foreground'
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            <Heart className={`h-3.5 w-3.5 ${apenasCurtidos ? 'fill-accent' : ''}`} />
-            <span className="text-[11.5px] font-semibold font-sans">Curtidos</span>
-          </div>
-          {likedCount > 0 && (
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-              apenasCurtidos ? 'bg-accent/15 text-accent' : 'bg-zinc-100 text-text-secondary'
-            }`}>
-              {likedCount}
-            </span>
-          )}
-        </button>
-
         {/* Salvos Button */}
         <button
           onClick={onToggleApenasSalvos}

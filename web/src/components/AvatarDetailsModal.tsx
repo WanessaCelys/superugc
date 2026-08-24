@@ -2,8 +2,9 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   X, Copy, CheckCircle2, Video, Image as ImageIcon, Play, Pause, 
-  ChevronLeft, ChevronRight, Info, Sparkles, AlertCircle, Maximize2
+  ChevronLeft, ChevronRight, Info, Sparkles, AlertCircle, Maximize2, Download
 } from 'lucide-react';
+
 import { supabase } from '../supabaseClient';
 
 interface Avatar {
@@ -282,8 +283,32 @@ export default function AvatarDetailsModal({ avatar, isPremiumUser, onClose, all
       {/* Modal Card */}
       <div className="relative w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row max-h-[90vh] md:max-h-[85vh] z-10 animate-in zoom-in-95 duration-200">
         
-        {/* Action Buttons (Maximize & Close) */}
+        {/* Action Buttons (Download, Maximize & Close) */}
         <div className="absolute top-4 right-4 flex gap-2 z-30">
+          <button 
+            onClick={async () => {
+              try {
+                const imgToDownload = poses[activePoseIdx] || currentAvatar.caminho_relativo;
+                const response = await fetch(imgToDownload);
+                const blob = await response.blob();
+                const blobUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = `${displayName.toLowerCase().replace(/\s+/g, '_')}_pose_${activePoseIdx + 1}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(blobUrl);
+              } catch (e) {
+                const imgToDownload = poses[activePoseIdx] || currentAvatar.caminho_relativo;
+                window.open(imgToDownload, '_blank');
+              }
+            }}
+            className="bg-white/80 hover:bg-white text-zinc-700 hover:text-black p-2 rounded-full shadow-md transition-all border border-border-light/40 flex items-center justify-center"
+            title="Baixar Imagem Atual"
+          >
+            <Download className="h-5 w-5" />
+          </button>
           <button 
             onClick={() => navigate(`/avatar/${currentAvatar.id}`)}
             className="bg-white/80 hover:bg-white text-zinc-700 hover:text-black p-2 rounded-full shadow-md transition-all border border-border-light/40 flex items-center justify-center"
@@ -299,6 +324,7 @@ export default function AvatarDetailsModal({ avatar, isPremiumUser, onClose, all
             <X className="h-5 w-5" />
           </button>
         </div>
+
 
         {/* Coluna Esquerda: Mídia (Imagem/Vídeo) */}
         <div className="w-full md:w-[45%] bg-zinc-950 flex flex-col relative aspect-[4/5] md:aspect-auto">

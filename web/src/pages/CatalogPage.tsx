@@ -63,16 +63,15 @@ export default function CatalogPage() {
     apenas_novos: false,
   });
   const [selectedAvatar, setSelectedAvatar] = useState<any | null>(null);
-  const [apenasCurtidos, setApenasCurtidos] = useState(false);
   const [apenasSalvos, setApenasSalvos] = useState(false);
 
   // Auth States
   const [userSession, setUserSession] = useState<any | null>(null);
   const [profile, setProfile] = useState<any | null>(null);
 
-  // Favorites & Saves State
-  const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
+  // Saved avatars state
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+
 
   // Monitor Auth Session
   useEffect(() => {
@@ -127,75 +126,28 @@ export default function CatalogPage() {
     fetchProfile();
   }, [userSession, navigate]);
 
-  // Load liked/saved from Supabase if logged in
+  // Load saved from Supabase if logged in
   useEffect(() => {
     async function loadFavorites() {
       if (!userSession) return;
 
       try {
-        const [likesRes, savesRes] = await Promise.all([
-          supabase.from('avatar_likes').select('avatar_id').eq('user_id', userSession.id),
-          supabase.from('avatar_saves').select('avatar_id').eq('user_id', userSession.id),
-        ]);
+        const { data: savesData, error: savesError } = await supabase
+          .from('avatar_saves')
+          .select('avatar_id')
+          .eq('user_id', userSession.id);
 
-        if (likesRes.data) {
-          setLikedIds(new Set(likesRes.data.map((r: any) => getRepresentativeId(r.avatar_id))));
-        }
-        if (savesRes.data) {
-          setSavedIds(new Set(savesRes.data.map((r: any) => getRepresentativeId(r.avatar_id))));
+        if (!savesError && savesData) {
+          setSavedIds(new Set(savesData.map((r: any) => getRepresentativeId(r.avatar_id))));
         }
       } catch (err) {
-        console.warn('Erro ao carregar favoritos:', err);
+        console.warn('Erro ao carregar avatares salvos:', err);
       }
     }
 
     loadFavorites();
   }, [userSession]);
 
-  // Toggle like
-  const handleLikeToggle = useCallback(async (avatarId: string, currentState: boolean) => {
-    const repId = getRepresentativeId(avatarId);
-    if (!userSession) {
-      // Local toggle if not logged in
-      setLikedIds(prev => {
-        const next = new Set(prev);
-        if (currentState) next.delete(repId);
-        else next.add(repId);
-        return next;
-      });
-      return;
-    }
-
-    // Optimistic update
-    setLikedIds(prev => {
-      const next = new Set(prev);
-      if (currentState) next.delete(repId);
-      else next.add(repId);
-      return next;
-    });
-
-    try {
-      if (currentState) {
-        await supabase.from('avatar_likes').delete()
-          .eq('user_id', userSession.id)
-          .eq('avatar_id', repId);
-      } else {
-        await supabase.from('avatar_likes').insert({
-          user_id: userSession.id,
-          avatar_id: repId,
-        });
-      }
-    } catch (err) {
-      // Revert on error
-      console.warn('Erro ao atualizar curtida:', err);
-      setLikedIds(prev => {
-        const next = new Set(prev);
-        if (currentState) next.add(repId);
-        else next.delete(repId);
-        return next;
-      });
-    }
-  }, [userSession]);
 
   // Toggle save
   const handleSaveToggle = useCallback(async (avatarId: string, currentState: boolean) => {
@@ -470,11 +422,9 @@ export default function CatalogPage() {
     // Omit secondary variant avatars from the main catalog list
     if (HIDDEN_VARIANTS.has(avatar.id)) return false;
 
-    // Filter by Liked list
-    if (apenasCurtidos && !likedIds.has(avatar.id)) return false;
-
     // Filter by Saved list
     if (apenasSalvos && !savedIds.has(avatar.id)) return false;
+
 
     // 1. Filtro de Novos (últimos 7 dias)
     if (filters.apenas_novos) {
@@ -548,11 +498,8 @@ export default function CatalogPage() {
   const displayedAvatars = filteredAvatars.slice(0, visibleCount);
   const hasMore = visibleCount < filteredAvatars.length;
 
-  // Build mini avatar lists for sidebar (only from allAvatars that match liked/saved)
-  const likedAvatars = allAvatars.filter(a => likedIds.has(a.id));
-  const savedAvatars = allAvatars.filter(a => savedIds.has(a.id));
-
   // Open avatar modal by ID (used by sidebar click)
+
   const handleOpenAvatarById = (avatarId: string) => {
     const found = allAvatars.find(a => a.id === avatarId);
     if (found) setSelectedAvatar(found);
@@ -604,22 +551,14 @@ export default function CatalogPage() {
 
         {/* Layout: Sidebar + Grid */}
         <div className="flex gap-6">
-          {/* Sidebar de Favoritos (desktop only) */}
+          {/* Sidebar de Favoritos / Salvos (desktop only) */}
           <FavoriteSidebar
-            likedCount={likedIds.size}
             savedCount={savedIds.size}
-            apenasCurtidos={apenasCurtidos}
             apenasSalvos={apenasSalvos}
-            onToggleApenasCurtidos={() => {
-              setApenasCurtidos(prev => !prev);
-              setApenasSalvos(false);
-            }}
             onToggleApenasSalvos={() => {
               setApenasSalvos(prev => !prev);
-              setApenasCurtidos(false);
             }}
             onResetFilters={() => {
-              setApenasCurtidos(false);
               setApenasSalvos(false);
             }}
           />
@@ -666,14 +605,13 @@ export default function CatalogPage() {
                     avatar={avatar} 
                     isPremiumUser={isPremiumUser}
                     onOpenDetails={setSelectedAvatar}
-                    isLiked={likedIds.has(avatar.id)}
                     isSaved={savedIds.has(avatar.id)}
-                    onLikeToggle={handleLikeToggle}
                     onSaveToggle={handleSaveToggle}
                   />
                 ))}
               </div>
             )}
+
 
             {!isLoading && hasMore && (
               <div className="flex justify-center mt-12 sm:mt-16">

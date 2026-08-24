@@ -1,4 +1,4 @@
-import { Image as ImageIcon, Video, CheckCircle2, Heart, Bookmark, Lock, Zap } from 'lucide-react';
+import { Image as ImageIcon, Video, CheckCircle2, Bookmark, Download, Lock, Zap } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import businessRules from '../business_rules.json';
@@ -23,9 +23,7 @@ interface AvatarCardProps {
   isPremiumUser: boolean;
   onOpenDetails: (avatar: Avatar) => void;
   // Optional controlled props for external state management (sidebar/Supabase)
-  isLiked?: boolean;
   isSaved?: boolean;
-  onLikeToggle?: (avatarId: string, currentState: boolean) => void;
   onSaveToggle?: (avatarId: string, currentState: boolean) => void;
 }
 
@@ -33,21 +31,19 @@ export default function AvatarCard({
   avatar, 
   isPremiumUser, 
   onOpenDetails,
-  isLiked: isLikedProp,
   isSaved: isSavedProp,
-  onLikeToggle,
   onSaveToggle,
 }: AvatarCardProps) {
   const navigate = useNavigate();
   const [copiedImage, setCopiedImage] = useState(false);
   const [copiedVideo, setCopiedVideo] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
   // Internal state for uncontrolled mode (when no external props passed)
-  const [likedInternal, setLikedInternal] = useState(false);
   const [savedInternal, setSavedInternal] = useState(false);
 
   // Use controlled props if provided, else internal state
-  const liked = isLikedProp !== undefined ? isLikedProp : likedInternal;
   const saved = isSavedProp !== undefined ? isSavedProp : savedInternal;
+
 
   // Check if avatar is locked for current user - TEMPORARILY UNLOCKED
   const isLocked = false; // !isPremiumUser && !avatar.is_free;
@@ -104,12 +100,35 @@ export default function AvatarCard({
     setTimeout(() => setCopiedVideo(false), 2000);
   };
 
-  const handleLike = (e: React.MouseEvent) => {
+  const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (onLikeToggle) {
-      onLikeToggle(avatar.id, liked);
-    } else {
-      setLikedInternal(prev => !prev);
+    if (isLocked) {
+      navigate('/login');
+      return;
+    }
+    setIsDownloading(true);
+    try {
+      const filename = `${avatar.nome_avatar.toLowerCase().replace(/\s+/g, '_')}_avatar.png`;
+      const response = await fetch(imageUrl);
+      const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(blobUrl);
+    } catch (err) {
+      const a = document.createElement('a');
+      a.href = imageUrl;
+      a.download = `${avatar.nome_avatar.toLowerCase().replace(/\s+/g, '_')}_avatar.png`;
+      a.target = '_blank';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } finally {
+      setTimeout(() => setIsDownloading(false), 1000);
     }
   };
 
@@ -171,15 +190,15 @@ export default function AvatarCard({
           </div>
         )}
 
-        {/* Ícones de curtir e salvar no canto superior direito (apenas se liberado) */}
+        {/* Ícones de baixar e salvar no canto superior direito (apenas se liberado) */}
         {!isLocked && (
           <div className="absolute top-2 right-2 flex flex-col gap-1.5 z-20">
             <button 
-              onClick={handleLike}
-              className="bg-card/90 backdrop-blur-sm p-1.5 rounded-lg shadow-sm hover:bg-card text-foreground transition-colors"
-              title="Curtir"
+              onClick={handleDownload}
+              className="bg-card/90 backdrop-blur-sm p-1.5 rounded-lg shadow-sm hover:bg-card text-foreground transition-colors group/btn"
+              title="Baixar imagem do avatar"
             >
-              <Heart className={`h-4 w-4 transition-colors ${liked ? 'fill-current text-accent' : 'text-text-secondary'}`} />
+              <Download className={`h-4 w-4 text-text-secondary group-hover/btn:text-accent transition-colors ${isDownloading ? 'animate-bounce text-accent' : ''}`} />
             </button>
             <button 
               onClick={handleSave}
@@ -191,6 +210,7 @@ export default function AvatarCard({
           </div>
         )}
       </div>
+
 
       {/* Nome do avatar em destaque */}
       <div className="flex flex-col gap-0.5 px-1 mt-0.5">
