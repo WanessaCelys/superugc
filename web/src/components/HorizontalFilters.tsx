@@ -192,8 +192,8 @@ export default function HorizontalFilters({ filters, setFilters }: HorizontalFil
 
   return (
     <div className="w-full flex flex-col gap-4">
-      {/* Linha 1: Pills de filtro (Novos + Estilo de vídeo) */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar">
+      {/* Linha 1: Pills de filtro (Novos + Estilo de vídeo) - Com quebra suave de linha para exibir todos */}
+      <div className="flex flex-wrap items-center gap-2 pb-1">
         {/* Pill especial: Novos avatares */}
         <button
           onClick={() => setFilters(prev => ({ ...prev, apenas_novos: !prev.apenas_novos, estilo: '' }))}
@@ -207,7 +207,7 @@ export default function HorizontalFilters({ filters, setFilters }: HorizontalFil
           Novos
         </button>
 
-        <div className="h-5 w-px bg-border-light mx-0.5 shrink-0" />
+        <div className="h-5 w-px bg-border-light mx-0.5 shrink-0 hidden sm:block" />
 
         <button
           onClick={() => setFilters(prev => ({ ...prev, estilo: '', apenas_novos: false }))}
@@ -231,6 +231,7 @@ export default function HorizontalFilters({ filters, setFilters }: HorizontalFil
           );
         })}
       </div>
+
       
       {/* Linha 2: Dropdowns customizados e Input de Busca */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-t border-border-light/60 pt-4">

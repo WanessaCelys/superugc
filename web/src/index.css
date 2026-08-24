@@ -81,14 +81,16 @@
 
   /* Pílulas de Filtro Horizontais (Como no mockup) */
   .filter-pill {
-    @apply flex items-center gap-2 px-5 py-2.5 rounded-full border border-border-light text-[13px] font-semibold text-text-secondary whitespace-nowrap transition-all cursor-pointer bg-transparent;
+    @apply flex items-center gap-1.5 sm:gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full border border-border-light text-[12.5px] sm:text-[13px] font-semibold text-text-secondary whitespace-nowrap transition-all cursor-pointer bg-white hover:bg-black/5;
   }
   .filter-pill.active {
     @apply border-accent text-accent bg-accent/5;
   }
   .filter-pill:not(.active):hover {
-    @apply text-foreground border-text-secondary bg-black/5;
+    @apply text-foreground border-text-secondary;
   }
+
+
 }
 
 /* Configurações utilitárias no Tailwind para o nosso CSS customizado */
