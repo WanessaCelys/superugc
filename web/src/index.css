@@ -1,0 +1,115 @@
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Cores do Tema Claro (Bege Clarinho como no mockup) */
+    --background: 42 33% 98%; /* Fundo bege ultra suave */
+    --foreground: 0 0% 15%;   /* Texto muito escuro (cinza chumbo) para conforto */
+    
+    --card: 0 0% 100%;        /* Branco Puro para destacar o cartão */
+    --card-foreground: 0 0% 15%;
+    
+    --border-light: 0 0% 90%; /* Borda cinza bem sutil (linha da Navbar e Cards) */
+    --text-secondary: 0 0% 45%;
+    --text-muted: 0 0% 60%;
+
+    /* Destaque Laranja da Marca (Accent) */
+    --accent: 25 95% 53%; /* #f97316 - Laranja */
+    --accent-hover: 25 95% 45%; 
+    --accent-foreground: 0 0% 100%;
+
+    /* Fontes Globais */
+    --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+    --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  [data-theme='dark'] {
+    /* Cores Escuras caso ativem o modo noturno (se desejado) */
+    --background: 0 0% 10%;
+    --foreground: 42 33% 96%;
+    --card: 0 0% 14%;
+    --card-foreground: 42 33% 96%;
+    --border-light: 0 0% 20%; 
+    --text-secondary: 0 0% 70%;
+    --text-muted: 0 0% 50%;
+    --accent: 25 95% 53%; 
+    --accent-hover: 25 95% 45%; 
+    --accent-foreground: 0 0% 100%;
+  }
+
+  * {
+    @apply border-border-light;
+  }
+  
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-serif {
+    font-family: var(--font-serif);
+  }
+}
+
+@layer components {
+  /* Títulos editoriais */
+  .font-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+  }
+
+  /* Cartão SaaS Branco e Limpo */
+  .saas-card {
+    @apply bg-card border border-border-light rounded-[24px] shadow-sm transition-all duration-300 hover:shadow-md;
+  }
+
+  /* Botão Laranja Primário */
+  .btn-primary {
+    @apply bg-accent text-accent-foreground rounded-full px-6 py-2.5 font-bold transition-transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2;
+    font-family: var(--font-sans);
+  }
+
+  /* Botão Secundário Transparente (contornado) */
+  .btn-secondary {
+    @apply bg-transparent border border-border-light text-foreground rounded-full px-6 py-2.5 font-semibold transition-colors hover:bg-black/5 dark:hover:bg-white/5 flex items-center justify-center gap-2;
+    font-family: var(--font-sans);
+  }
+
+  /* Pílulas de Filtro Horizontais (Como no mockup) */
+  .filter-pill {
+    @apply flex items-center gap-2 px-5 py-2.5 rounded-full border border-border-light text-[13px] font-semibold text-text-secondary whitespace-nowrap transition-all cursor-pointer bg-transparent;
+  }
+  .filter-pill.active {
+    @apply border-accent text-accent bg-accent/5;
+  }
+  .filter-pill:not(.active):hover {
+    @apply text-foreground border-text-secondary bg-black/5;
+  }
+}
+
+/* Configurações utilitárias no Tailwind para o nosso CSS customizado */
+.text-accent { color: hsl(var(--accent)); }
+.bg-accent { background-color: hsl(var(--accent)); }
+.border-accent { border-color: hsl(var(--accent)); }
+.bg-background { background-color: hsl(var(--background)); }
+.text-foreground { color: hsl(var(--foreground)); }
+.bg-card { background-color: hsl(var(--card)); }
+.border-border-light { border-color: hsl(var(--border-light)); }
+.text-text-secondary { color: hsl(var(--text-secondary)); }
+.text-text-muted { color: hsl(var(--text-muted)); }
+.text-accent-foreground { color: hsl(var(--accent-foreground)); }
+.bg-accent\/5 { background-color: hsl(var(--accent) / 0.05); }
+.shadow-accent\/20 { --tw-shadow-color: hsl(var(--accent) / 0.2); }
+
+/* Esconder scrollbar horizontal nos filtros */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}

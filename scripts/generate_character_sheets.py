@@ -1,0 +1,108 @@
+import os
+import sys
+import json
+import random
+import time
+
+WORKSPACE = r"F:\app\SUPERUGC"
+STATE_FILE = os.path.join(WORKSPACE, "data", "state.json")
+BIBLIOTECA_FILE = os.path.join(WORKSPACE, "data", "biblioteca_avatares.json")
+WEB_AVATARS_FILE = os.path.join(WORKSPACE, "web", "src", "avatarsData.json")
+
+def estimate_physical_stats(avatar):
+    gender = avatar.get("genero", "Feminino")
+    age_group = avatar.get("faixa_etaria", "Jovem")
+    
+    # Estimate Age
+    if age_group == "Jovem":
+        age = random.randint(22, 32)
+    elif age_group == "Meia idade":
+        age = random.randint(38, 52)
+    else: # Senior
+        age = random.randint(58, 68)
+
+    # Estimate Height and Weight
+    if gender == "Masculino":
+        height_m = round(random.uniform(1.74, 1.87), 2)
+        # BMI between 22 and 26
+        weight_kg = int(height_m * height_m * random.uniform(22.5, 26.0))
+        gender_word = "man"
+    elif gender == "Dupla":
+        height_m = 1.68
+        weight_kg = 60
+        gender_word = "pair/duo"
+    else: # Feminino
+        height_m = round(random.uniform(1.58, 1.72), 2)
+        # BMI between 20 and 23.5
+        weight_kg = int(height_m * height_m * random.uniform(20.0, 23.5))
+        gender_word = "woman"
+
+    return {
+        "age": age,
+        "height": f"{height_m:.2f}m",
+        "weight": f"{weight_kg}kg",
+        "gender_word": gender_word
+    }
+
+def build_character_sheet_prompt(avatar, stats):
+    name = avatar.get("nome_avatar", "CHARACTER").upper()
+    gender_word = stats["gender_word"]
+    age = stats["age"]
+    height = stats["height"]
+    weight = stats["weight"]
+    image_ref = avatar.get("caminho_relativo", "")
+
+    prompt = (
+        f"[IMAGE_REFERENCE: {image_ref}] A highly detailed character turnaround model sheet of the exact same {gender_word} "
+        f"in the reference image, maintaining 100% facial consistency, same face, same bone structure, same eyes, and natural features. "
+        f"Horizontal 16:9 layout with clean multi-panel composition on a solid seamless bright white studio background.\n\n"
+        f"Top section: clean minimalist text centered above the head displaying: \"{name}\" with subtitle \"Age: {age} years old | Height: {height} | Weight: {weight}\".\n\n"
+        f"The model sheet contains:\n"
+        f"1. Top row: 4 distinct close-up facial portraits showing different authentic micro-expressions (neutral, friendly smile, talking, soft candid expression).\n"
+        f"2. Bottom row: 4 distinct full-body views of the character: front view, left profile view, right profile view, back view, and three-quarter view, maintaining identical body proportions, posture, and same outfit.\n\n"
+        f"Ultra-realistic photographic quality, natural skin texture, visible pores, soft expression lines, no excessive shine, no CGI, no 3D render look, "
+        f"authentic natural studio lighting, razor-sharp details, 8K resolution, 16:9 aspect ratio."
+    )
+    return prompt
+
+def generate_all_sheet_prompts():
+    with open(STATE_FILE, "r", encoding="utf-8") as f:
+        state = json.load(f)
+
+    updated_count = 0
+    for k, v in state.get("organized", {}).items():
+        if isinstance(v, dict):
+            if "character_sheet_prompt" not in v or not v["character_sheet_prompt"]:
+                stats = estimate_physical_stats(v)
+                v["physical_stats"] = stats
+                v["character_sheet_prompt"] = build_character_sheet_prompt(v, stats)
+                updated_count += 1
+
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(state, f, indent=2, ensure_ascii=False)
+
+    print(f"Generated character sheet prompts for {updated_count} avatars in state.json.")
+
+    # Sync biblioteca and web
+    with open(BIBLIOTECA_FILE, "r", encoding="utf-8") as f:
+        bib = json.load(f)
+
+    for item in bib:
+        av_id = item["id"]
+        # Find in state
+        for k, v in state.get("organized", {}).items():
+            if isinstance(v, dict) and v.get("avatar_id") == av_id:
+                item["character_sheet_prompt"] = v.get("character_sheet_prompt", "")
+                item["physical_stats"] = v.get("physical_stats", {})
+                break
+
+    with open(BIBLIOTECA_FILE, "w", encoding="utf-8") as f:
+        json.dump(bib, f, indent=2, ensure_ascii=False)
+
+    with open(WEB_AVATARS_FILE, "w", encoding="utf-8") as f:
+        json.dump(bib, f, indent=2, ensure_ascii=False)
+
+    print("Synced character sheet prompts to biblioteca_avatares.json and web/src/avatarsData.json!")
+
+if __name__ == "__main__":
+    generate_all_sheet_prompts()

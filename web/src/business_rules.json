@@ -1,0 +1,42 @@
+{
+  "project_name": "Super UGC",
+  "version": "1.1.0",
+  "billing": {
+    "billing_mode": "subscription",
+    "allow_unlimited_copies": true,
+    "plans": {
+      "trimestral": {
+        "label": "3 Meses",
+        "price": 27.00,
+        "days": 90,
+        "checkout_url": "https://ggcheckout.com/checkout/superugc-3m"
+      },
+      "semestral": {
+        "label": "6 Meses",
+        "price": 57.00,
+        "days": 180,
+        "checkout_url": "https://ggcheckout.com/checkout/superugc-6m"
+      },
+      "anual": {
+        "label": "1 Ano",
+        "price": 97.00,
+        "days": 365,
+        "checkout_url": "https://ggcheckout.com/checkout/superugc-1ano"
+      }
+    },
+    "checkout_url": "https://ggcheckout.com/checkout/superugc-3m"
+  },
+  "security": {
+    "allow_direct_image_download": false,
+    "preview_resize_width_px": 15,
+    "preview_opacity": 0.3,
+    "signed_url_expiration_seconds": 300
+  },
+  "ui": {
+    "copy_button_position": "bottom-right",
+    "image_reference_position_in_prompt": "start",
+    "video_preview_enabled": true,
+    "max_video_previews_limit": 50,
+    "new_avatar_days_window": 7
+  }
+}
