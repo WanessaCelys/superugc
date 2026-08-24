@@ -279,24 +279,13 @@ export default function CatalogPage() {
     fetchAvatars();
   }, [isPremiumUser]);
 
-  // Stable shuffled list with 60% new and 40% old avatars for "Todos os Estilos"
+  // Balanced stratified shuffle across ALL styles and categories for "Todos os Estilos"
   const shuffledAllAvatars = useMemo(() => {
     if (allAvatars.length === 0) return [];
 
-    const isNewAvatar = (avatar: any) => {
-      if (!avatar.created_at) return false;
-      const createdAt = new Date(avatar.created_at);
-      const sevenDaysAgo = new Date();
-      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-      return createdAt >= sevenDaysAgo;
-    };
-
-    const newPool = allAvatars.filter(isNewAvatar);
-    const oldPool = allAvatars.filter(a => !isNewAvatar(a));
-
-    // Seeded/deterministic hash function to ensure stable shuffle
-    const hashCode = (str: string) => {
-      let hash = 0;
+    // Deterministic hash function for consistent pseudo-random order per avatar
+    const hashCode = (str: string, seed: number = 0) => {
+      let hash = seed;
       for (let i = 0; i < str.length; i++) {
         hash = (hash << 5) - hash + str.charCodeAt(i);
         hash |= 0;
@@ -304,33 +293,70 @@ export default function CatalogPage() {
       return hash;
     };
 
-    // Stable sort by hash value
-    const shuffledNew = [...newPool].sort((a, b) => hashCode(a.id) - hashCode(b.id));
-    const shuffledOld = [...oldPool].sort((a, b) => hashCode(a.id) - hashCode(b.id));
+    // Group avatars by style
+    const styleBuckets: { [key: string]: any[] } = {};
+    allAvatars.forEach(avatar => {
+      const styleKey = avatar.estilo || 'UGC';
+      if (!styleBuckets[styleKey]) {
+        styleBuckets[styleKey] = [];
+      }
+      styleBuckets[styleKey].push(avatar);
+    });
+
+    // Shuffle within each style bucket deterministically
+    Object.keys(styleBuckets).forEach(key => {
+      styleBuckets[key].sort((a, b) => hashCode(a.id, 1337) - hashCode(b.id, 1337));
+    });
+
+    // Desired style order to alternate every card (UGC -> Influencer -> Caseiro/Expert -> Podcast/Dual Quest -> Entrevista -> Programa de TV)
+    const priorityStyles = [
+      'UGC',
+      'Influencer',
+      'Expert/VSL',
+      'Podcast',
+      'Caseiro',
+      'Dual Quest',
+      'Entrevista',
+      'Programa de TV',
+    ];
 
     const merged: any[] = [];
-    let newIdx = 0;
-    let oldIdx = 0;
+    let hasRemaining = true;
+    let round = 0;
 
-    // Mix 60% new and 40% old
-    while (newIdx < shuffledNew.length || oldIdx < shuffledOld.length) {
-      if (newIdx < shuffledNew.length && oldIdx < shuffledOld.length) {
-        // Take 6 new, then 4 old
-        for (let i = 0; i < 6 && newIdx < shuffledNew.length; i++) {
-          merged.push(shuffledNew[newIdx++]);
+    while (hasRemaining) {
+      hasRemaining = false;
+      
+      // Cycle through priority styles
+      for (const st of priorityStyles) {
+        if (styleBuckets[st] && styleBuckets[st].length > 0) {
+          merged.push(styleBuckets[st].shift());
+          hasRemaining = true;
         }
-        for (let i = 0; i < 4 && oldIdx < shuffledOld.length; i++) {
-          merged.push(shuffledOld[oldIdx++]);
-        }
-      } else if (newIdx < shuffledNew.length) {
-        merged.push(shuffledNew[newIdx++]);
-      } else {
-        merged.push(shuffledOld[oldIdx++]);
       }
+
+      // If UGC and Influencer have a lot more items, take an extra one every round to keep them flowing
+      if (styleBuckets['UGC'] && styleBuckets['UGC'].length > 0) {
+        merged.push(styleBuckets['UGC'].shift());
+      }
+      if (styleBuckets['Influencer'] && styleBuckets['Influencer'].length > 0) {
+        merged.push(styleBuckets['Influencer'].shift());
+      }
+
+      round++;
+      if (round > 500) break; // Safety limit
     }
+
+    // Append any remaining avatars
+    Object.values(styleBuckets).forEach(remainingList => {
+      if (remainingList && remainingList.length > 0) {
+        merged.push(...remainingList);
+      }
+    });
 
     return merged;
   }, [allAvatars]);
+
 
   const matchesScenario = (avatar: any, scenario: string) => {
     if (!scenario || scenario === 'Todos') return true;
