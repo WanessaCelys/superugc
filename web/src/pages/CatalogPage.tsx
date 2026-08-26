@@ -293,13 +293,14 @@ export default function CatalogPage() {
     return maxT > 0 ? maxT : Date.now();
   }, [allAvatars]);
 
-  // An avatar is "New" if created within 7 days of the latest upload batch
+  // An avatar is "New" if created within 15 days of the latest upload batch
   const isNewAvatar = useCallback((avatar: any) => {
     if (!avatar.created_at) return false;
     const createdAt = new Date(avatar.created_at).getTime();
-    const cutoffTime = latestUploadTime - (7 * 24 * 60 * 60 * 1000);
+    const cutoffTime = latestUploadTime - (15 * 24 * 60 * 60 * 1000);
     return createdAt >= cutoffTime;
   }, [latestUploadTime]);
+
 
   // Balanced stratified shuffle across ALL styles and categories for "Todos os Estilos"
 

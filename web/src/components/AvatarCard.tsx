@@ -49,14 +49,15 @@ export default function AvatarCard({
   // Check if avatar is locked for current user - TEMPORARILY UNLOCKED
   const isLocked = false; // !isPremiumUser && !avatar.is_free;
 
-  // Check if avatar is "new" (uses passed prop or falls back to last 7 days)
+  // Check if avatar is "new" (uses passed prop or falls back to last 15 days)
   const isNew = isNewProp !== undefined ? isNewProp : (() => {
     if (!avatar.created_at) return false;
     const createdAt = new Date(avatar.created_at);
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-    return createdAt >= sevenDaysAgo;
+    const fifteenDaysAgo = new Date();
+    fifteenDaysAgo.setDate(fifteenDaysAgo.getDate() - 15);
+    return createdAt >= fifteenDaysAgo;
   })();
+
 
 
   // URL da imagem: se for link do Supabase (http/https), usa direto. Caso contrário, assume caminho relativo local
