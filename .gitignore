@@ -16,11 +16,12 @@ temp_pip_cache/
 scratch/
 
 # Pastas físicas de mídia (Arquivos pesados locais)
-Avatares/
-avatar homens/
-downloaded_raw/
-downloaded_failed/
-temp_downloads/
+/Avatares/
+/avatar homens/
+/downloaded_raw/
+/downloaded_failed/
+/temp_downloads/
+
 
 # Logs e Dados Gerados Locais
 logs/

@@ -16,12 +16,14 @@ interface Avatar {
   estilo: string;
   nichos: string[];
   caminho_relativo: string;
+  caminho_ficha?: string;
   prompt_descritivo: string;
   prompt_video: string;
   fala_video: string;
   video_demo_path?: string;
   is_free: boolean;
 }
+
 
 const AVATAR_GROUPS = [
   ['avatar_180', 'avatar_181', 'avatar_182'], // Agatha, Alana, Alicia
@@ -136,8 +138,10 @@ export default function AvatarPage() {
           prompt_video: x.prompt_video,
           fala_video: x.fala_video,
           caminho_relativo: x.caminho_relativo,
+          caminho_ficha: x.caminho_ficha,
           is_free: x.is_free ?? false,
         }));
+
         setAllAvatars(fallbackMapped);
       }
     }

@@ -15,12 +15,14 @@ interface Avatar {
   estilo: string;
   nichos: string[];
   caminho_relativo: string;
+  caminho_ficha?: string;
   prompt_descritivo: string;
   prompt_video: string;
   fala_video: string;
   video_demo_path?: string;
   is_free: boolean;
 }
+
 
 const AVATAR_GROUPS = [
   ['avatar_180', 'avatar_181', 'avatar_182'], // Agatha, Alana, Alicia
@@ -115,7 +117,11 @@ export default function AvatarDetailsModal({ avatar, isPremiumUser, onClose, all
     // Reset states
     setActivePoseIdx(0);
     setVideoUrl(null);
-    setPoses([activeAv.caminho_relativo]);
+    const initialPoses = [activeAv.caminho_relativo];
+    if (activeAv.caminho_ficha) {
+      initialPoses.push(activeAv.caminho_ficha);
+    }
+    setPoses(initialPoses);
     setIsPlayingVideo(false);
     setActiveTab('image');
 
@@ -142,9 +148,14 @@ export default function AvatarDetailsModal({ avatar, isPremiumUser, onClose, all
 
           if (!signedPosesError && signedPoses) {
             const urls = signedPoses.map(s => s.signedUrl).filter((url): url is string => url !== null);
-            setPoses([activeAv.caminho_relativo, ...urls]);
+            const allPoses = [activeAv.caminho_relativo, ...urls];
+            if (activeAv.caminho_ficha && !allPoses.includes(activeAv.caminho_ficha)) {
+              allPoses.push(activeAv.caminho_ficha);
+            }
+            setPoses(allPoses);
           }
         }
+
 
         // 2. Buscar vídeo demo
         if (activeAv.video_demo_path) {
