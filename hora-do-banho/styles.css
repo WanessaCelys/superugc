@@ -135,7 +135,8 @@ h2.light{color:#fff}
 .stars{color:var(--yellow);letter-spacing:2px;margin-bottom:12px;font-size:1.1rem}
 .review-card p{color:var(--text);font-size:.92rem;margin-bottom:20px}
 .reviewer{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--navy);font-size:.9rem}
-.avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.85rem}
+.avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.85rem;flex-shrink:0}
+.avatar svg{width:17px;height:17px;fill:#fff}
 .dots{display:flex;justify-content:center;gap:8px;margin-top:36px}
 .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3)}
 .dot.active{background:var(--yellow);width:22px;border-radius:5px}
